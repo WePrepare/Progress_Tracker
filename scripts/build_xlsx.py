@@ -65,8 +65,8 @@ M = [
  ("M17", "Communication Coach", "Communication_Coach", .60, "ESTIMATE, not counted: the TODO still says 0% from before the build. Owner to recount against the 17 FRs", "Adithya, Ansh",
   "Recount · merge feat/m17-spec (11 Dec: coaching items, rebuild, timeline chart, drills) · body-language parts wait on M12 · only 4 of 15 concepts are profiled (plan_in_depth/M17_TODO.md, open decision 4)",
   "~1 week", "M06, M11, M12, M24"),
- ("M18", "Integrity", "Integrity", .525, "Computed from the repo TODO's note: 6 of 20 done, 9 partly ((6+4.5)/20). Not re-measured by the owner", "Adithya / Abhinav (owner to confirm)",
-  "5 FRs not started, 9 partly · recount", "~2 weeks", "M06, M10, M11, M12, M13"),
+ ("M18", "Integrity", "Integrity", .575, "8 met, 7 partly met of 20. FR-18.4 and FR-18.15 verified on local integration branches in the Platform Shell browser.", "Adithya / Abhinav (owner to confirm)",
+  "7 partly met, 5 unstarted. Verify mode, indicator and focus lifecycle, then finish host signal wiring and retention.", "~2 weeks", "M06, M10, M11, M12, M13"),
  ("M19", "Reports & Dashboards", "Reports_Dashboards", .05, "Repo TODO: 0 of 21 met, 2 partly", "Abhinav",
   "Evidence Ledger built, but nothing writes to it and no report reads it · 19 FRs · overlaps M24: decide what stays here",
   "~3 weeks", "M13, M04, M24, Platform_Shell"),
@@ -177,7 +177,7 @@ for no, name, repo, pct, src, who, pending, eta, affected in M:
         c.font = Font(name=F, size=10, color="0000FF" if i == 2 else "000000", italic=(i == 2 and "ESTIMATE" in src))
         c.alignment = Alignment(wrap_text=True, vertical="top")
         c.border = Border(bottom=thin)
-    ws.cell(row=r, column=2).number_format = "0%"
+    ws.cell(row=r, column=2).number_format = "0.0%" if no == "M18" else "0%"
     if pct is None:
         ws.cell(row=r, column=2, value="n/a")
     ws.cell(row=r, column=6).fill = fill_in

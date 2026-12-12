@@ -14,7 +14,7 @@ One place for where every module stands: how far along it is, what is left, how 
 
 - Average across M01 to M24: **about 75%**. 13 modules are at 90% or more, and 4 are under 50% (M12 Multimodal 0%, M19 Reports 5%, M16 Counselor 29%, M23 Immersiveness 40%).
 - **44 branches on GitHub are not merged.** That count leaves out the `dec-10-ui` branches, which stay unmerged on purpose. The biggest gap is **GD Arena: its `main` holds only the first commit**, and all of the code is on branches about 70 commits ahead.
-- Three modules (M08 System Design Canvas, M17 Communication Coach, M18 Integrity) have code, but their TODO files still say 0% from before it was built. Their % is an estimate, marked as one, until the owner recounts.
+- M08 System Design Canvas and M17 Communication Coach use estimates until their owners recount. M18 Integrity is **57.5%** after the probe-collapse and automatic re-probe flow passed in the local Platform Shell browser. The integration commits are pending merge.
 - "Code only on a laptop" is filled in for Ansh's machine. **Abhinav and Adithya: please fill in your own** (the yellow column). The commands are in the sheet's "How to update" tab.
 
 ## Refreshing the GitHub part
