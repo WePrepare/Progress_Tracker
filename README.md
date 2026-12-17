@@ -2,7 +2,9 @@
 
 One place for where every module stands: how far along it is, what is left, how long that should take, what else it touches, and which code is not yet on `main`.
 
-**The sheet:** [WePrepare_Progress.xlsx](WePrepare_Progress.xlsx)
+**The live sheet is the shared Excel on OneDrive:** https://1drv.ms/x/c/9caa6bbea925818a/IQDn0Kdba3PaRqkch8XR6nh_AUG4q64YMeWLDDr0poJFbs0?e=w7R7aG
+
+Edit it there. It refreshes itself from GitHub twice a day (see below), and each refresh also lands here as [WePrepare_Progress.xlsx](WePrepare_Progress.xlsx), so this repo keeps its history.
 
 | Tab | What it holds |
 |---|---|
@@ -17,7 +19,29 @@ One place for where every module stands: how far along it is, what is left, how 
 - M08 System Design Canvas and M17 Communication Coach use estimates until their owners recount. M18 Integrity is **57.5%** after the probe-collapse and automatic re-probe flow passed in the local Platform Shell browser. The integration commits are pending merge.
 - "Code only on a laptop" is filled in for Ansh's machine. **Abhinav and Adithya: please fill in your own** (the yellow column). The commands are in the sheet's "How to update" tab.
 
-## Refreshing the GitHub part
+## How it refreshes itself
+
+A scheduled task on Ansh's laptop runs `scripts/refresh_sheet.py` at 09:00 and 21:00, or at the next chance if the laptop was off. It writes to the OneDrive copy of the sheet, and OneDrive uploads it. It changes only:
+
+- **Pushed but not merged** (column G), worked out again from GitHub: every branch with commits `main` lacks, and its PR state. Rows are matched by the **Repo** column, so renaming a row is fine.
+- **% done** and **Where the % comes from**, only when the completion figure in that module's TODO on GitHub changes. In other words, only when an owner recounts. Otherwise the % typed in the sheet stays.
+- The **Branches** tab, which is all GitHub data.
+- The "Last refreshed" line under the title.
+
+Everything typed by people stays as it is: names, what is pending, estimates, affected modules, the laptop column and notes.
+
+The refresh skips a run, and tries again next time, if:
+- the file is locked;
+- someone saves it while the refresh is running;
+- someone adds threaded comments or drawings. The Python library would drop them, so use plain cell notes instead.
+
+Its log is `scripts/_work/refresh.log` on that laptop.
+
+To run it by hand: `python scripts/refresh_sheet.py "<path to the OneDrive copy>"`.
+
+`build_xlsx.py` builds a fresh sheet from scratch and **would wipe the team's edits**. Use it only to start over.
+
+## The scripts, one by one
 
 Needs `gh` signed in to the WePrepare org, and Python with `openpyxl`.
 
