@@ -36,6 +36,10 @@ F = "Arial"
 AUTHORS = {"Ansh Bajpai": "Ansh", "AnshBajpai05": "Ansh", "Ansh Bajpai (AB05)": "Ansh", "abhinav": "Abhinav",
            "Abhinav Nair": "Abhinav", "GS ADITHYA KRISHNA": "Adithya", "ADI-KRISH": "Adithya", "dependabot[bot]": "dependabot"}
 DEC10 = "kept unmerged on purpose (dec-10-ui rule)"
+# Run from the scheduler with pythonw (no window). Helpers get python.exe in a hidden console, so the hundreds of gh
+# calls they make share it instead of each flashing a window.
+NOWIN = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+PY = str(Path(sys.executable).with_name("python.exe")) if Path(sys.executable).name.lower() == "pythonw.exe" else sys.executable
 
 
 def log(msg):
@@ -47,7 +51,7 @@ def log(msg):
 
 def gather():
     for script, args in [("gather_remote.py", ["remote.json"]), ("gather_prs.py", []), ("gather_branches.py", [])]:
-        r = subprocess.run([sys.executable, str(HERE / script), *args], cwd=WORK, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        r = subprocess.run([PY, str(HERE / script), *args], cwd=WORK, capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=NOWIN)
         if r.returncode:
             raise RuntimeError(f"{script} failed: {r.stderr[-500:]}")
     load = lambda n: json.load(open(WORK / n, encoding="utf-8"))
@@ -168,13 +172,13 @@ def wait_unlocked(path, minutes=20):
 def git_publish(src):
     dst = REPO / "WePrepare_Progress.xlsx"
     shutil.copyfile(src, dst)
-    g = lambda *a: subprocess.run(["git", "-C", str(REPO), *a], capture_output=True, text=True)
+    g = lambda *a: subprocess.run(["git", "-C", str(REPO), *a], capture_output=True, text=True, creationflags=NOWIN)
     if not g("status", "--porcelain", "WePrepare_Progress.xlsx").stdout.strip():
         return "repo copy unchanged"
     g("add", "WePrepare_Progress.xlsx")
     g("commit", "-m", f"Refresh from GitHub, {dt.datetime.now():%d %b %Y %H:%M}")
     r = subprocess.run(["git", "-C", str(REPO), "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential", "push", "-q"],
-                       capture_output=True, text=True, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}, timeout=180)
+                       capture_output=True, text=True, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}, timeout=180, creationflags=NOWIN)
     return "repo pushed" if r.returncode == 0 else f"repo push failed: {r.stderr.strip()[-200:]}"
 
 
@@ -207,4 +211,9 @@ def main(target):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1]))
+    try:
+        sys.exit(main(sys.argv[1]))
+    except Exception as e:                                  # the scheduler shows no output: keep the reason in the log
+        WORK.mkdir(exist_ok=True)
+        log(f"failed: {type(e).__name__}: {e}")
+        sys.exit(1)
