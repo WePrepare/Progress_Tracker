@@ -182,10 +182,28 @@ def git_publish(src):
     return "repo pushed" if r.returncode == 0 else f"repo push failed: {r.stderr.strip()[-200:]}"
 
 
+def ensure_onedrive():
+    """The sheet only reaches the shared link if OneDrive is running. It does not start with Windows on this laptop
+    (switched off in Task Manager), so start it here, in the background, when the target lives under OneDrive."""
+    if os.name != "nt":
+        return "not Windows"
+    r = subprocess.run(["tasklist", "/FI", "IMAGENAME eq OneDrive.exe", "/NH"], capture_output=True, text=True, creationflags=NOWIN)
+    if "OneDrive.exe" in r.stdout:
+        return "already running"
+    exe = Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft" / "OneDrive" / "OneDrive.exe"
+    if not exe.exists():
+        return "OneDrive.exe not found; the file will upload when OneDrive next runs"
+    subprocess.Popen([str(exe), "/background"], creationflags=NOWIN)
+    time.sleep(60)                                            # let it sign in and pull any newer copy before we read it
+    return "started"
+
+
 def main(target):
     WORK.mkdir(exist_ok=True)
     target = Path(target)
     log(f"start: {target}")
+    if "onedrive" in str(target).lower():
+        log(f"OneDrive: {ensure_onedrive()}")
     remote, prs, branches = gather()
     rows = branch_rows(branches, prs)
     for attempt in range(3):
